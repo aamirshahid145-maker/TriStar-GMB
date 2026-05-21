@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Tristar MBC — GMB Master Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --surface3: #1f2d45;
+    --accent: #00d4aa;
+    --accent2: #0ea5e9;
+    --red: #ef4444;
+    --orange: #f97316;
+    --green: #22c55e;
+    --yellow: #eab308;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --border: rgba(255,255,255,0.07);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #0a0e1a 0%, #0d1b2e 50%, #0a1628 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 28px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+    backdrop-filter: blur(20px);
+  }
+  .logo-area { display: flex; align-items: center; gap: 14px; }
+  .logo-dot {
+    width: 42px; height: 42px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Bebas Neue'; font-size: 20px; color: #000;
+  }
+  .logo-text h1 { font-family: 'Bebas Neue'; font-size: 22px; letter-spacing: 2px; color: #fff; }
+  .logo-text p { font-size: 11px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+  .header-badge {
+    background: rgba(0,212,170,0.1); border: 1px solid rgba(0,212,170,0.3);
+    color: var(--accent); padding: 6px 14px; border-radius: 20px;
+    font-size: 12px; font-weight: 600; letter-spacing: 1px;
+    font-family: 'JetBrains Mono';
+  }
+
+  /* LAYOUT */
+  .container { max-width: 1400px; margin: 0 auto; padding: 40px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2,1fr); gap: 20px; }
+
+  /* SCORE HERO */
+  .score-hero {
+    background: linear-gradient(135deg, #111827, #1a2235);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 40px;
+    margin-bottom: 30px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 40px;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .score-hero::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent));
+  }
+  .score-main { text-align: center; }
+  .score-ring {
+    width: 140px; height: 140px; margin: 0 auto 16px;
+    position: relative; display: flex; align-items: center; justify-content: center;
+  }
+  .score-ring svg { position: absolute; top: 0; left: 0; transform: rotate(-90deg); }
+  .score-ring .track { fill: none; stroke: rgba(255,255,255,0.08); stroke-width: 10; }
+  .score-ring .fill { fill: none; stroke: var(--accent); stroke-width: 10; stroke-linecap: round;
+    stroke-dasharray: 345; stroke-dashoffset: 155;
+    animation: fillRing 2s ease forwards; }
+  @keyframes fillRing {
+    from { stroke-dashoffset: 345; }
+    to { stroke-dashoffset: 155; }
+  }
+  .score-num { font-family: 'Bebas Neue'; font-size: 52px; color: #fff; line-height: 1; }
+  .score-num span { font-size: 22px; color: var(--muted); }
+  .score-label { font-size: 13px; color: var(--muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 1px; }
+  .score-breakdown { }
+  .score-breakdown h3 { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px; }
+  .sb-item { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .sb-label { font-size: 13px; color: var(--text); width: 130px; flex-shrink: 0; }
+  .sb-bar-bg { flex: 1; height: 6px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden; }
+  .sb-bar { height: 100%; border-radius: 3px; }
+  .sb-score { font-family: 'JetBrains Mono'; font-size: 12px; color: var(--muted); width: 28px; text-align: right; }
+  .score-insights h3 { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px; }
+  .insight-card {
+    background: rgba(255,255,255,0.04); border-radius: 10px; padding: 14px;
+    border-left: 3px solid; margin-bottom: 10px;
+  }
+  .insight-card.green { border-color: var(--green); }
+  .insight-card.red { border-color: var(--red); }
+  .insight-card.yellow { border-color: var(--yellow); }
+  .insight-card p { font-size: 13px; line-height: 1.5; }
+  .insight-card .ic-title { font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+  .insight-card.green .ic-title { color: var(--green); }
+  .insight-card.red .ic-title { color: var(--red); }
+  .insight-card.yellow .ic-title { color: var(--yellow); }
+
+  /* STAT CARDS */
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px; padding: 24px;
+    position: relative; overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .stat-card:hover { transform: translateY(-2px); border-color: rgba(255,255,255,0.15); }
+  .stat-card .sc-icon {
+    width: 44px; height: 44px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; margin-bottom: 16px;
+  }
+  .stat-card .sc-val { font-family: 'Bebas Neue'; font-size: 38px; line-height: 1; }
+  .stat-card .sc-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
+  .stat-card .sc-sub { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .bg-green { background: rgba(34,197,94,0.12); color: var(--green); }
+  .bg-red { background: rgba(239,68,68,0.12); color: var(--red); }
+  .bg-yellow { background: rgba(234,179,8,0.12); color: var(--yellow); }
+  .bg-blue { background: rgba(14,165,233,0.12); color: var(--accent2); }
+  .bg-accent { background: rgba(0,212,170,0.12); color: var(--accent); }
+
+  /* SECTION TITLES */
+  .section-title {
+    font-family: 'Bebas Neue'; font-size: 28px; letter-spacing: 2px;
+    margin-bottom: 20px; margin-top: 40px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .section-title::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+  .section-title .st-badge {
+    font-family: 'JetBrains Mono'; font-size: 11px; font-weight: 600;
+    background: rgba(0,212,170,0.1); color: var(--accent);
+    border: 1px solid rgba(0,212,170,0.25); padding: 3px 10px; border-radius: 20px;
+    letter-spacing: 1px;
+  }
+
+  /* AUDIT ITEMS */
+  .audit-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px; padding: 24px;
+    margin-bottom: 16px;
+    display: grid; grid-template-columns: auto 1fr auto;
+    gap: 20px; align-items: start;
+    transition: border-color 0.2s;
+  }
+  .audit-card:hover { border-color: rgba(255,255,255,0.15); }
+  .audit-card.critical { border-left: 4px solid var(--red); }
+  .audit-card.warning { border-left: 4px solid var(--orange); }
+  .audit-card.good { border-left: 4px solid var(--green); }
+  .audit-num {
+    width: 36px; height: 36px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono'; font-size: 14px; font-weight: 600;
+    flex-shrink: 0;
+  }
+  .critical .audit-num { background: rgba(239,68,68,0.15); color: var(--red); }
+  .warning .audit-num { background: rgba(249,115,22,0.15); color: var(--orange); }
+  .good .audit-num { background: rgba(34,197,94,0.15); color: var(--green); }
+  .audit-content h4 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .audit-content p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .audit-content .fix-list { margin-top: 12px; }
+  .audit-content .fix-item {
+    display: flex; align-items: flex-start; gap: 8px;
+    font-size: 12px; color: var(--text); margin-bottom: 6px;
+    background: rgba(255,255,255,0.03); padding: 8px 10px; border-radius: 6px;
+  }
+  .fix-icon { flex-shrink: 0; margin-top: 1px; }
+  .priority-tag {
+    padding: 4px 12px; border-radius: 20px; font-size: 11px;
+    font-weight: 700; letter-spacing: 0.5px; white-space: nowrap;
+    font-family: 'JetBrains Mono';
+  }
+  .tag-critical { background: rgba(239,68,68,0.15); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+  .tag-warning { background: rgba(249,115,22,0.15); color: var(--orange); border: 1px solid rgba(249,115,22,0.3); }
+  .tag-good { background: rgba(34,197,94,0.15); color: var(--green); border: 1px solid rgba(34,197,94,0.3); }
+
+  /* WEEKLY SCHEDULE */
+  .week-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 10px; }
+  .day-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px;
+    text-align: center;
+    transition: transform 0.2s, background 0.2s;
+    cursor: pointer;
+  }
+  .day-card:hover { transform: translateY(-3px); background: var(--surface2); }
+  .day-card.active { border-color: var(--accent); background: rgba(0,212,170,0.05); }
+  .day-card.post-day { border-color: var(--accent2); }
+  .day-name { font-family: 'Bebas Neue'; font-size: 18px; letter-spacing: 1px; margin-bottom: 6px; }
+  .day-task { font-size: 10px; color: var(--muted); line-height: 1.5; }
+  .day-badge {
+    display: inline-block; margin-top: 8px; padding: 3px 8px;
+    border-radius: 10px; font-size: 10px; font-weight: 700;
+  }
+
+  /* CHECKLIST */
+  .checklist { }
+  .check-phase {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px; padding: 24px; margin-bottom: 16px;
+  }
+  .phase-header {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 20px;
+  }
+  .phase-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+  .phase-header h3 { font-size: 16px; font-weight: 700; }
+  .phase-header p { font-size: 12px; color: var(--muted); }
+  .check-item {
+    display: flex; align-items: center; gap: 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .check-item:last-child { border-bottom: none; }
+  .check-item:hover { opacity: 0.85; }
+  .check-box {
+    width: 22px; height: 22px; border-radius: 6px;
+    border: 2px solid var(--border); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s; background: transparent;
+    cursor: pointer;
+  }
+  .check-item.done .check-box {
+    background: var(--accent); border-color: var(--accent);
+  }
+  .check-item.done .check-box::after { content: '✓'; font-size: 13px; color: #000; font-weight: 700; }
+  .check-item.done .ci-text { text-decoration: line-through; color: var(--muted); }
+  .ci-text { font-size: 13px; flex: 1; line-height: 1.4; }
+  .ci-impact {
+    font-size: 10px; font-family: 'JetBrains Mono'; padding: 2px 8px;
+    border-radius: 8px; white-space: nowrap; font-weight: 600;
+  }
+  .impact-high { background: rgba(239,68,68,0.15); color: var(--red); }
+  .impact-med { background: rgba(249,115,22,0.15); color: var(--orange); }
+  .impact-low { background: rgba(234,179,8,0.15); color: var(--yellow); }
+
+  /* POSTS CONTENT */
+  .post-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px; padding: 20px;
+    margin-bottom: 12px;
+  }
+  .post-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .post-type { font-size: 10px; font-family: 'JetBrains Mono'; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1px;
+    padding: 3px 10px; border-radius: 10px; }
+  .type-update { background: rgba(14,165,233,0.15); color: var(--accent2); }
+  .type-tip { background: rgba(0,212,170,0.15); color: var(--accent); }
+  .type-case { background: rgba(234,179,8,0.15); color: var(--yellow); }
+  .type-event { background: rgba(168,85,247,0.15); color: #a855f7; }
+  .post-day-tag { font-size: 11px; color: var(--muted); }
+  .post-title { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+  .post-body { font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .post-cta { margin-top: 10px; font-size: 11px; font-weight: 700; color: var(--accent); }
+
+  /* NAP WARNING */
+  .nap-card {
+    background: rgba(239,68,68,0.06);
+    border: 1px solid rgba(239,68,68,0.3);
+    border-radius: 16px; padding: 24px; margin-bottom: 20px;
+  }
+  .nap-card h3 { color: var(--red); font-size: 16px; font-weight: 700; margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px; }
+  .nap-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  .nap-box { background: rgba(0,0,0,0.3); border-radius: 10px; padding: 14px; }
+  .nap-box h4 { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+  .nap-box.wrong h4 { color: var(--red); }
+  .nap-box.right h4 { color: var(--green); }
+  .nap-row { font-size: 12px; margin-bottom: 4px; }
+  .nap-row span { color: var(--muted); margin-right: 6px; }
+
+  /* KPI TABLE */
+  .kpi-table { width: 100%; border-collapse: collapse; }
+  .kpi-table th {
+    text-align: left; padding: 10px 14px;
+    font-size: 11px; text-transform: uppercase; letter-spacing: 1px;
+    color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--border);
+  }
+  .kpi-table td { padding: 12px 14px; font-size: 13px; border-bottom: 1px solid var(--border); }
+  .kpi-table tr:last-child td { border-bottom: none; }
+  .kpi-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .kpi-val { font-family: 'JetBrains Mono'; font-weight: 600; color: var(--accent); }
+
+  /* FOOTER */
+  .footer {
+    text-align: center; padding: 40px;
+    font-size: 12px; color: var(--muted);
+    border-top: 1px solid var(--border); margin-top: 60px;
+  }
+  .footer strong { color: var(--accent); }
+
+  /* TABS */
+  .tabs { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+  .tab {
+    padding: 8px 18px; border-radius: 8px; cursor: pointer;
+    font-size: 13px; font-weight: 600; border: 1px solid var(--border);
+    background: var(--surface); color: var(--muted);
+    transition: all 0.2s; user-select: none;
+  }
+  .tab.active { background: var(--accent); color: #000; border-color: var(--accent); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* PROGRESS BARS */
+  .prog-bar {
+    height: 8px; border-radius: 4px; overflow: hidden;
+    background: rgba(255,255,255,0.06); margin: 8px 0;
+  }
+  .prog-fill { height: 100%; border-radius: 4px; transition: width 1.5s ease; }
+
+  /* KEYWORD TABLE */
+  .kw-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden; margin-bottom: 16px;
+  }
+  .kw-card table { width: 100%; border-collapse: collapse; }
+  .kw-card th { padding: 12px 16px; font-size: 11px; text-transform: uppercase; letter-spacing: 1px;
+    color: var(--muted); text-align: left; background: rgba(255,255,255,0.03); }
+  .kw-card td { padding: 11px 16px; font-size: 13px; border-top: 1px solid var(--border); }
+  .kw-priority { font-family: 'JetBrains Mono'; font-size: 11px; font-weight: 700; }
+
+  @media (max-width: 900px) {
+    .container { padding: 20px; }
+    .score-hero { grid-template-columns: 1fr; }
+    .grid-3, .grid-2 { grid-template-columns: 1fr; }
+    .week-grid { grid-template-columns: repeat(4,1fr); }
+    .nap-grid { grid-template-columns: 1fr; }
+    .header { padding: 16px 20px; }
+    .header-badge { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo-area">
+    <div class="logo-dot">T</div>
+    <div class="logo-text">
+      <h1>TRISTAR MBC</h1>
+      <p>GMB Master Dashboard · May 2026</p>
+    </div>
+  </div>
+  <div class="header-badge">tristarmbc.com</div>
+</div>
+
+<div class="container">
+
+  <!-- SCORE HERO -->
+  <div class="score-hero">
+    <div class="score-main">
+      <div class="score-ring">
+        <svg viewBox="0 0 120 120" width="140" height="140">
+          <circle class="track" cx="60" cy="60" r="55"/>
+          <circle class="fill" cx="60" cy="60" r="55"/>
+        </svg>
+        <div>
+          <div class="score-num">5.5<span>/10</span></div>
+        </div>
+      </div>
+      <div class="score-label">Current GMB Score</div>
+      <div style="margin-top:14px;">
+        <div style="font-size:13px; color:var(--muted);">Potential after fixes:</div>
+        <div style="font-family:'Bebas Neue';font-size:32px;color:var(--accent);">8.5 – 9.0 / 10</div>
+      </div>
+    </div>
+
+    <div class="score-breakdown">
+      <h3>Score Breakdown</h3>
+      <div class="sb-item">
+        <div class="sb-label">Reviews & Rating</div>
+        <div class="sb-bar-bg"><div class="sb-bar prog-fill" style="width:98%;background:var(--green)"></div></div>
+        <div class="sb-score" style="color:var(--green)">9.8</div>
+      </div>
+      <div class="sb-item">
+        <div class="sb-label">Business Info</div>
+        <div class="sb-bar-bg"><div class="sb-bar prog-fill" style="width:75%;background:var(--accent2)"></div></div>
+        <div class="sb-score" style="color:var(--accent2)">7.5</div>
+      </div>
+      <div class="sb-item">
+        <div class="sb-label">Photos</div>
+        <div class="sb-bar-bg"><div class="sb-bar prog-fill" style="width:15%;background:var(--red)"></div></div>
+        <div class="sb-score" style="color:var(--red)">1.5</div>
+      </div>
+      <div class="sb-item">
+        <div class="sb-label">GMB Posts</div>
+        <div class="sb-bar-bg"><div class="sb-bar prog-fill" style="width:10%;background:var(--red)"></div></div>
+        <div class="sb-score" style="color:var(--red)">1.0</div>
+      </div>
+      <div class="sb-item">
+        <div class="sb-label">Q&A Section</div>
+        <div class="sb-bar-bg"><div class="sb-bar prog-fill" style="width:0%;background:var(--red)"></div></div>
+        <div class="sb-score" style="color:var(--red)">0</div>
+      </div>
+      <div class="sb-item">
+        <div class="sb-label">Services Listed</div>
+        <div class="sb-bar-bg"><div class="sb-bar prog-fill" style="width:40%;background:var(--orange)"></div></div>
+        <div class="sb-score" style="color:var(--orange)">4.0</div>
+      </div>
+      <div class="sb-item">
+        <div class="sb-label">NAP Consistency</div>
+        <div class="sb-bar-bg"><div class="sb-bar prog-fill" style="width:20%;background:var(--red)"></div></div>
+        <div class="sb-score" style="color:var(--red)">2.0</div>
+      </div>
+      <div class="sb-item">
+        <div class="sb-label">Schema / Tech SEO</div>
+        <div class="sb-bar-bg"><div class="sb-bar prog-fill" style="width:10%;background:var(--red)"></div></div>
+        <div class="sb-score" style="color:var(--red)">1.0</div>
+      </div>
+    </div>
+
+    <div class="score-insights">
+      <h3>Expert Insights</h3>
+      <div class="insight-card green">
+        <div class="ic-title">✅ Strongest Asset</div>
+        <p>4.9 stars, 43+ genuine reviews from real doctors & NPs — yeh kisi bhi competitor ko beat karta hai.</p>
+      </div>
+      <div class="insight-card red">
+        <div class="ic-title">🚨 Biggest Risk</div>
+        <p>NAP Inconsistency — Orlando FL vs Addison TX. Yeh ranking drop guarantee karta hai. Aaj fix karo.</p>
+      </div>
+      <div class="insight-card yellow">
+        <div class="ic-title">⚡ Quick Win</div>
+        <p>15+ photos upload karo aur Q&A fill karo — sirf 2-3 ghante mein score 5.5 se 7+ ho sakta hai.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- STAT CARDS -->
+  <div class="grid-3">
+    <div class="stat-card">
+      <div class="sc-icon bg-green">⭐</div>
+      <div class="sc-val" style="color:var(--green)">4.9</div>
+      <div class="sc-label">Google Rating</div>
+      <div class="sc-sub">43+ verified reviews · Excellent</div>
+    </div>
+    <div class="stat-card">
+      <div class="sc-icon bg-red">📸</div>
+      <div class="sc-val" style="color:var(--red)">~0</div>
+      <div class="sc-label">Photos Uploaded</div>
+      <div class="sc-sub">Need minimum 15–25 photos</div>
+    </div>
+    <div class="stat-card">
+      <div class="sc-icon bg-red">📝</div>
+      <div class="sc-val" style="color:var(--red)">0</div>
+      <div class="sc-label">Active GMB Posts</div>
+      <div class="sc-sub">Need 3–4 posts/week</div>
+    </div>
+    <div class="stat-card">
+      <div class="sc-icon bg-red">❓</div>
+      <div class="sc-val" style="color:var(--red)">0</div>
+      <div class="sc-label">Q&A Items</div>
+      <div class="sc-sub">Need 10+ self-answered Q&As</div>
+    </div>
+    <div class="stat-card">
+      <div class="sc-icon bg-blue">🌐</div>
+      <div class="sc-val" style="color:var(--accent2)">50</div>
+      <div class="sc-label">States Served</div>
+      <div class="sc-sub">Nationwide coverage — highlight this!</div>
+    </div>
+    <div class="stat-card">
+      <div class="sc-icon bg-yellow">⚠️</div>
+      <div class="sc-val" style="color:var(--yellow)">2</div>
+      <div class="sc-label">NAP Conflicts Found</div>
+      <div class="sc-sub">Orlando FL listing must be fixed</div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="section-title">
+    GMB AUDIT <span class="st-badge">9 ISSUES FOUND</span>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('audit')">📋 Audit Report</div>
+    <div class="tab" onclick="switchTab('checklist')">✅ Action Checklist</div>
+    <div class="tab" onclick="switchTab('posts')">📢 Post Strategy</div>
+    <div class="tab" onclick="switchTab('keywords')">🔍 Keywords</div>
+    <div class="tab" onclick="switchTab('kpis')">📊 KPIs</div>
+  </div>
+
+  <!-- AUDIT TAB -->
+  <div id="tab-audit" class="tab-content active">
+
+    <!-- NAP WARNING -->
+    <div class="nap-card">
+      <h3>🚨 CRITICAL: NAP Inconsistency Detected</h3>
+      <p style="font-size:13px;color:var(--muted)">Google NAP (Name, Address, Phone) consistency check karta hai across all directories. Inconsistency = ranking drop guaranteed. Yeh sabse urgent fix hai.</p>
+      <div class="nap-grid">
+        <div class="nap-box wrong">
+          <h4>❌ Wrong Listing (Fix Karo)</h4>
+          <div class="nap-row"><span>Source:</span> Chamber of Commerce</div>
+          <div class="nap-row"><span>Address:</span> Orlando, FL</div>
+          <div class="nap-row"><span>Phone:</span> (386) 703-9084</div>
+          <div class="nap-row" style="margin-top:8px;color:var(--red);font-size:11px;font-weight:700;">ACTION: Delete or correct immediately</div>
+        </div>
+        <div class="nap-box right">
+          <h4>✅ Correct Info (Use Everywhere)</h4>
+          <div class="nap-row"><span>Address:</span> 16775 Addison Rd Suite 480, Addison TX 75001</div>
+          <div class="nap-row"><span>Phone:</span> (469) 915-4211</div>
+          <div class="nap-row"><span>Website:</span> tristarmbc.com</div>
+          <div class="nap-row" style="margin-top:8px;color:var(--green);font-size:11px;font-weight:700;">Update: Yelp, BBB, Healthgrades, Manta, Foursquare</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AUDIT ITEMS -->
+    <div class="audit-card critical">
+      <div class="audit-num">01</div>
+      <div class="audit-content">
+        <h4>📸 GMB Photos — Almost Empty</h4>
+        <p>Professional GMB mein minimum 15–25 photos honi chahiye. Google photos ko ranking signal maanta hai. Jis GMB mein zyada photos hon, woh local pack mein upar aata hai.</p>
+        <div class="fix-list">
+          <div class="fix-item"><span class="fix-icon">📌</span> Office interior aur exterior shots (3-5 photos)</div>
+          <div class="fix-item"><span class="fix-icon">📌</span> Al Berry prominently featured — team photos (2-3)</div>
+          <div class="fix-item"><span class="fix-icon">📌</span> Branded logo (1200×627px) aur cover photo</div>
+          <div class="fix-item"><span class="fix-icon">📌</span> Service infographics: billing process, credentialing steps</div>
+          <div class="fix-item"><span class="fix-icon">📌</span> Client testimonial quote graphics (use Canva)</div>
+        </div>
+      </div>
+      <div class="priority-tag tag-critical">CRITICAL</div>
+    </div>
+
+    <div class="audit-card critical">
+      <div class="audit-num">02</div>
+      <div class="audit-content">
+        <h4>📄 Business Description — Not Keyword Optimized</h4>
+        <p>GMB description mein 750 characters milte hain — yeh free SEO hai. Abhi location-based keywords bilkul nahi hain. Google is description ko local search ranking ke liye use karta hai.</p>
+        <div class="fix-list">
+          <div class="fix-item"><span class="fix-icon">🔑</span> 'Medical billing Addison TX' — add karo</div>
+          <div class="fix-item"><span class="fix-icon">🔑</span> 'Insurance credentialing services USA' — add karo</div>
+          <div class="fix-item"><span class="fix-icon">🔑</span> 'Provider enrollment Medicare Medicaid' — add karo</div>
+          <div class="fix-item"><span class="fix-icon">🔑</span> 'Revenue cycle management Texas' — add karo</div>
+          <div class="fix-item"><span class="fix-icon">🔑</span> 'Medical billing all 50 states' — add karo (unique selling point)</div>
+        </div>
+      </div>
+      <div class="priority-tag tag-critical">CRITICAL</div>
+    </div>
+
+    <div class="audit-card critical">
+      <div class="audit-num">03</div>
+      <div class="audit-content">
+        <h4>📢 GMB Posts — Inactive</h4>
+        <p>Ek high-ranking GMB profile weekly 3-4 posts karta hai. Agar 30 din mein koi post nahi, Google samajhta hai business slow hai. Posts expire bhi hoti hain 7 din baad.</p>
+        <div class="fix-list">
+          <div class="fix-item"><span class="fix-icon">📅</span> Monday: Update/Offer post — free consultation CTA</div>
+          <div class="fix-item"><span class="fix-icon">📅</span> Wednesday: Educational tip — billing/credentialing topic</div>
+          <div class="fix-item"><span class="fix-icon">📅</span> Friday: Case study — real result with numbers</div>
+          <div class="fix-item"><span class="fix-icon">📅</span> Saturday (optional): FAQ / Event post</div>
+        </div>
+      </div>
+      <div class="priority-tag tag-critical">CRITICAL</div>
+    </div>
+
+    <div class="audit-card critical">
+      <div class="audit-num">04</div>
+      <div class="audit-content">
+        <h4>❓ Q&A Section — Blank</h4>
+        <p>GMB ka Q&A section aap khud bhar sakte ho — yeh Google ka allowed practice hai. Yeh local SEO aur conversion rate dono boost karta hai. Aap khud question poochho aur khud answer do.</p>
+        <div class="fix-list">
+          <div class="fix-item"><span class="fix-icon">💬</span> "How long does credentialing take?" → 30-90 days, Tristar averages 40% faster</div>
+          <div class="fix-item"><span class="fix-icon">💬</span> "Do you serve all 50 states?" → Yes, nationwide service</div>
+          <div class="fix-item"><span class="fix-icon">💬</span> "What is your billing fee structure?" → Percentage-based, contact us</div>
+          <div class="fix-item"><span class="fix-icon">💬</span> "Do you handle Medicare/Medicaid credentialing?" → Yes</div>
+          <div class="fix-item"><span class="fix-icon">💬</span> "How do I start?" → Free 30-min consultation at (469) 915-4211</div>
+        </div>
+      </div>
+      <div class="priority-tag tag-critical">CRITICAL</div>
+    </div>
+
+    <div class="audit-card critical">
+      <div class="audit-num">05</div>
+      <div class="audit-content">
+        <h4>🗺️ NAP Inconsistency — MOST SERIOUS</h4>
+        <p>Chamber of Commerce mein Orlando FL address aur alag phone number hai. Google sab directories compare karta hai. Mismatch = automatic ranking penalty. Yeh aaj hi fix karo.</p>
+        <div class="fix-list">
+          <div class="fix-item"><span class="fix-icon">🔧</span> Yelp — same NAP update karo</div>
+          <div class="fix-item"><span class="fix-icon">🔧</span> BBB (Better Business Bureau) — verify karo</div>
+          <div class="fix-item"><span class="fix-icon">🔧</span> Healthgrades — medical-specific directory, important</div>
+          <div class="fix-item"><span class="fix-icon">🔧</span> Manta, Foursquare, YellowPages — update karo</div>
+          <div class="fix-item"><span class="fix-icon">🔧</span> Chamber of Commerce — Orlando listing delete ya update karo</div>
+        </div>
+      </div>
+      <div class="priority-tag tag-critical">CRITICAL</div>
+    </div>
+
+    <div class="audit-card critical">
+      <div class="audit-num">06</div>
+      <div class="audit-content">
+        <h4>🖥️ LocalBusiness Schema — Missing on Website</h4>
+        <p>Website par LocalBusiness JSON-LD schema implement nahi hai. Isse Google confuse hota hai about business location. Rich snippets nahi milte aur local pack ranking suffers karta hai.</p>
+        <div class="fix-list">
+          <div class="fix-item"><span class="fix-icon">💻</span> Developer se JSON-LD schema banwao aur homepage &lt;head&gt; mein dalo</div>
+          <div class="fix-item"><span class="fix-icon">💻</span> Include: name, address, phone, url, geo coordinates, openingHours</div>
+          <div class="fix-item"><span class="fix-icon">💻</span> Google's Rich Results Test se verify karo</div>
+        </div>
+      </div>
+      <div class="priority-tag tag-critical">CRITICAL</div>
+    </div>
+
+    <div class="audit-card warning">
+      <div class="audit-num">07</div>
+      <div class="audit-content">
+        <h4>🏷️ Services Section — Incomplete</h4>
+        <p>GMB mein individual services add nahi hain. Har service alag keyword opportunity hai Google ko dene ka. Services mein price range bhi add kar sakte ho.</p>
+        <div class="fix-list">
+          <div class="fix-item"><span class="fix-icon">➕</span> Medical Billing — description + price range add karo</div>
+          <div class="fix-item"><span class="fix-icon">➕</span> Insurance Credentialing — separate service entry</div>
+          <div class="fix-item"><span class="fix-icon">➕</span> Provider Enrollment — Medicare/Medicaid mention karo</div>
+          <div class="fix-item"><span class="fix-icon">➕</span> Virtual Assistance — new service, highlight karo</div>
+          <div class="fix-item"><span class="fix-icon">➕</span> Denial Management — AR management include karo</div>
+        </div>
+      </div>
+      <div class="priority-tag tag-warning">IMPORTANT</div>
+    </div>
+
+    <div class="audit-card warning">
+      <div class="audit-num">08</div>
+      <div class="audit-content">
+        <h4>📂 Category Selection — Needs Verification</h4>
+        <p>Wrong categories = wrong searches mein show hona. Primary category verify karo aur additional categories add karo for maximum coverage.</p>
+        <div class="fix-list">
+          <div class="fix-item"><span class="fix-icon">✔️</span> Primary: "Medical Billing Service" — verify karo</div>
+          <div class="fix-item"><span class="fix-icon">✔️</span> Additional: "Health Consultant"</div>
+          <div class="fix-item"><span class="fix-icon">✔️</span> Additional: "Business Management Consultant"</div>
+          <div class="fix-item"><span class="fix-icon">✔️</span> Additional: "Insurance Agency" (credentialing ke liye)</div>
+        </div>
+      </div>
+      <div class="priority-tag tag-warning">IMPORTANT</div>
+    </div>
+
+    <div class="audit-card warning">
+      <div class="audit-num">09</div>
+      <div class="audit-content">
+        <h4>💬 Review Responses — Inconsistent</h4>
+        <p>Google owner responses ko engagement signal maanta hai. Har review ka professional reply 24-48 hours mein dena chahiye — positive aur negative dono. Yeh ranking aur trust dono improve karta hai.</p>
+        <div class="fix-list">
+          <div class="fix-item"><span class="fix-icon">✉️</span> Every positive review: Thank you + specific mention of service</div>
+          <div class="fix-item"><span class="fix-icon">✉️</span> Every negative review (agar koi ho): Apologize + offer offline resolution</div>
+          <div class="fix-item"><span class="fix-icon">✉️</span> Response time target: Within 24 hours of receiving review</div>
+          <div class="fix-item"><span class="fix-icon">✉️</span> Mention keywords naturally in responses: "medical billing", "credentialing"</div>
+        </div>
+      </div>
+      <div class="priority-tag tag-warning">IMPORTANT</div>
+    </div>
+  </div>
+
+  <!-- CHECKLIST TAB -->
+  <div id="tab-checklist" class="tab-content">
+    <div class="check-phase">
+      <div class="phase-header">
+        <div class="phase-icon" style="background:rgba(239,68,68,0.15);color:var(--red)">🔥</div>
+        <div>
+          <h3>THIS WEEK — Highest Impact (Aaj Shuru Karo)</h3>
+          <p>Yeh 3 kaam highest ROI denge. Pehle yeh karo.</p>
+        </div>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="ci-text">GMB mein 15+ photos upload karo — office, team (Al Berry), logo, cover image, service visuals</div>
+        <div class="ci-impact impact-high">HIGH</div>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="ci-text">NAP fix karo: Orlando FL Chamber of Commerce listing update/delete karo — Addison TX details use karo</div>
+        <div class="ci-impact impact-high">HIGH</div>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="ci-text">GMB Business Description rewrite karo with keywords — pura 750 characters use karo (template below)</div>
+        <div class="ci-impact impact-high">HIGH</div>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="ci-text">Sab existing Google reviews ka reply likho — 43+ reviews hain, shuru karo aaj</div>
+        <div class="ci-impact impact-high">HIGH</div>
+      </div>
+    </div>
+
+    <div class="check-phase">
+      <div class="phase-header">
+        <div class="phase-icon" style="background:rgba(249,115,22,0.15);color:var(--orange)">⚡</div>
+        <div>
+          <h3>NEXT 2 WEEKS — Medium Priority</h3>
+          <p>Yeh karne se GMB score 7+ ho jayega aur posts start honge.</p>
+        </div>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="ci-text">Pehli GMB post likho aur publish karo (Monday: Free Consultation Offer)</div>
+        <div class="ci-impact impact-med">MED</div>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="ci-text">Q&A section fill karo — 10 questions khud poochho aur khud answer do</div>
+        <div class="ci-impact impact-med">MED</div>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="ci-text">GMB Services section complete karo — 5 services with descriptions add karo</div>
+        <div class="ci-impact impact-med">MED</div>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="ci-text">Weekly posting schedule set karo: Mon/Wed/Fri — Canva se graphics banao</div>
+        <div class="ci-impact impact-med">MED</div>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="ci-text">GMB Category verify karo — Primary: "Medical Billing Service" confirm karo</div>
+        <div class="ci-impact impact-med">MED</div>
+      </div>
+    </div>
+
+    <div class="check-phase">
+      <div class="phase-header">
+        <div class="phase-icon" style="background:rgba(234,179,8,0.15);color:var(--yellow)">📅</div>
+        <div>
+          <h3>THIS MONTH — Technical & Long-term</h3>
+          <p>Yeh karne se aap top 3 local pack mein aa sakte ho.</p>
+        </div>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="ci-text">Yelp listing update karo — same NAP: Addison TX, (469) 915-4211</div>
+        <div class="ci-impact impact-low">LOW</div>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="ci-text">BBB (Better Business Bureau) listing audit karo aur fix karo</div>
+        <div class="ci-impact impact-low">LOW</div>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="ci-text">Healthgrades, Manta, Foursquare, YellowPages — sab check karo aur update karo</div>
+        <div class="ci-impact impact-low">LOW</div>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="ci-text">Developer se LocalBusiness JSON-LD schema website homepage mein add karwao</div>
+        <div class="ci-impact impact-med">MED</div>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="ci-text">Google Rich Results Test se schema verify karo: search.google.com/test/rich-results</div>
+        <div class="ci-impact impact-low">LOW</div>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="ci-text">Monthly GMB Insights check karo — views, clicks, calls track karo</div>
+        <div class="ci-impact impact-low">LOW</div>
+      </div>
+    </div>
+
+    <!-- DESCRIPTION TEMPLATE -->
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px;margin-top:16px;">
+      <h3 style="font-size:15px;font-weight:700;margin-bottom:12px;">📝 Recommended GMB Business Description (Copy/Paste)</h3>
+      <div style="background:rgba(0,212,170,0.05);border:1px solid rgba(0,212,170,0.2);border-radius:10px;padding:16px;font-size:13px;line-height:1.7;color:var(--text);">
+        Tristar MBC LLC provides expert <strong>medical billing and insurance credentialing services</strong> for healthcare providers across all 50 US states. Based in <strong>Addison, TX</strong>, we specialize in <strong>provider enrollment, revenue cycle management, denial management,</strong> and <strong>virtual medical assistance</strong>.<br><br>
+        We help physicians, nurse practitioners, mental health providers, and group practices minimize claim denials and maximize reimbursements. Our team handles <strong>Medicare credentialing, Medicaid credentialing, CAQH enrollment,</strong> and all major insurance panels including BCBS, Aetna, Cigna, and United Healthcare.<br><br>
+        Serving 100+ providers nationwide with a 4.9-star rating. <strong>Medical billing Addison TX. Credentialing services USA.</strong> Call (469) 915-4211 for a free consultation.
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin-top:8px;font-family:'JetBrains Mono';">Character count: ~720 / 750 ✓</div>
+    </div>
+  </div>
+
+  <!-- POSTS TAB -->
+  <div id="tab-posts" class="tab-content">
+
+    <div class="section-title" style="margin-top:0">WEEKLY SCHEDULE <span class="st-badge">3-4 POSTS/WEEK</span></div>
+    <div class="week-grid" style="margin-bottom:30px">
+      <div class="day-card post-day">
+        <div class="day-name">MON</div>
+        <div class="day-task">Update / Offer Post</div>
+        <div class="day-badge" style="background:rgba(14,165,233,0.15);color:var(--accent2)">POST</div>
+      </div>
+      <div class="day-card">
+        <div class="day-name">TUE</div>
+        <div class="day-task">Rest day / Review monitoring</div>
+        <div class="day-badge" style="background:rgba(100,116,139,0.15);color:var(--muted)">OFF</div>
+      </div>
+      <div class="day-card post-day">
+        <div class="day-name">WED</div>
+        <div class="day-task">Educational Tip Post</div>
+        <div class="day-badge" style="background:rgba(0,212,170,0.15);color:var(--accent)">POST</div>
+      </div>
+      <div class="day-card">
+        <div class="day-name">THU</div>
+        <div class="day-task">Rest day / Reply to reviews</div>
+        <div class="day-badge" style="background:rgba(100,116,139,0.15);color:var(--muted)">OFF</div>
+      </div>
+      <div class="day-card post-day">
+        <div class="day-name">FRI</div>
+        <div class="day-task">Case Study / Result</div>
+        <div class="day-badge" style="background:rgba(234,179,8,0.15);color:var(--yellow)">POST</div>
+      </div>
+      <div class="day-card post-day">
+        <div class="day-name">SAT</div>
+        <div class="day-task">FAQ / Event (optional)</div>
+        <div class="day-badge" style="background:rgba(168,85,247,0.15);color:#a855f7">OPT</div>
+      </div>
+      <div class="day-card">
+        <div class="day-name">SUN</div>
+        <div class="day-task">Next week planning</div>
+        <div class="day-badge" style="background:rgba(100,116,139,0.15);color:var(--muted)">PLAN</div>
+      </div>
+    </div>
+
+    <div class="section-title">30-DAY CONTENT CALENDAR <span class="st-badge">READY TO POST</span></div>
+    <div class="grid-2">
+      <div>
+        <div class="post-card">
+          <div class="post-header">
+            <div class="post-type type-update">Update</div>
+            <div class="post-day-tag">Week 1 · Monday</div>
+          </div>
+          <div class="post-title">Medical Billing Outsourcing se 30% zyada revenue</div>
+          <div class="post-body">Kya aap in-house billing pe time aur paise waste kar rahe hain? Tristar MBC ke saath partner karein aur apni practice ke revenue mein significant improvement dekhein. Hum sab 50 states mein serve karte hain. Free 30-minute consultation available hai.</div>
+          <div class="post-cta">📞 CTA: Call Now (469) 915-4211</div>
+        </div>
+        <div class="post-card">
+          <div class="post-header">
+            <div class="post-type type-tip">Tip</div>
+            <div class="post-day-tag">Week 1 · Wednesday</div>
+          </div>
+          <div class="post-title">Credentialing delay kyun hoti hai? Top 5 reasons</div>
+          <div class="post-body">1) Incomplete CAQH profile 2) Missing primary source verifications 3) Closed panels 4) Wrong NPI information 5) Late follow-ups. Tristar MBC in sab ko handle karta hai — hum average 40% faster credential karte hain.</div>
+          <div class="post-cta">🔗 CTA: Learn More → tristarmbc.com</div>
+        </div>
+        <div class="post-card">
+          <div class="post-header">
+            <div class="post-type type-case">Case Study</div>
+            <div class="post-day-tag">Week 1 · Friday</div>
+          </div>
+          <div class="post-title">Texas clinic ka 95% first-pass claim approval rate</div>
+          <div class="post-body">Problem: Practice mein 35% claim denial rate tha. Solution: Tristar MBC ne billing process audit karke denial reasons identify kiye. Result: 95% first-pass approval rate in 60 days. Aap bhi yahi results pa sakte hain.</div>
+          <div class="post-cta">📞 CTA: Book Free Audit Today</div>
+        </div>
+      </div>
+      <div>
+        <div class="post-card">
+          <div class="post-header">
+            <div class="post-type type-update">Offer</div>
+            <div class="post-day-tag">Week 2 · Monday</div>
+          </div>
+          <div class="post-title">We serve all 50 states — New providers welcome!</div>
+          <div class="post-body">Florida, California, New York, Texas — har jagah ke providers ko hum credentialing aur billing mein help karte hain. BCBS, Aetna, Cigna, United Healthcare, Medicare, Medicaid — sab mein panel karte hain. Aaj enquiry karein.</div>
+          <div class="post-cta">📞 CTA: Call (469) 915-4211</div>
+        </div>
+        <div class="post-card">
+          <div class="post-header">
+            <div class="post-type type-tip">Education</div>
+            <div class="post-day-tag">Week 2 · Wednesday</div>
+          </div>
+          <div class="post-title">5 signs your practice needs a professional billing partner</div>
+          <div class="post-body">1) Denial rate 15%+ hai 2) Staff billing pe overwhelmed hai 3) Cash flow inconsistent hai 4) Credentialing mein months lag rahe hain 5) AR days 45+ hain. Agar 2+ signs match karein, Tristar MBC aapki help kar sakta hai.</div>
+          <div class="post-cta">🔗 CTA: Free Consultation → tristarmbc.com</div>
+        </div>
+        <div class="post-card">
+          <div class="post-header">
+            <div class="post-type type-event">FAQ</div>
+            <div class="post-day-tag">Week 2 · Saturday</div>
+          </div>
+          <div class="post-title">Q: Medicare credentialing process kya hai?</div>
+          <div class="post-body">A: Medicare credentialing mein PECOS application, NPI enrollment, aur CMS approval shamil hai. Process usually 60-90 din leta hai. Tristar MBC ye process step-by-step handle karta hai — aap sirf patient care par focus karein.</div>
+          <div class="post-cta">❓ CTA: More questions? Ask us!</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KEYWORDS TAB -->
+  <div id="tab-keywords" class="tab-content">
+    <div class="kw-card">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Keyword</th>
+            <th>Type</th>
+            <th>Use In</th>
+            <th>Priority</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="color:var(--muted);font-family:'JetBrains Mono'">01</td>
+            <td>medical billing Addison TX</td>
+            <td><span style="font-size:11px;color:var(--accent2)">Local</span></td>
+            <td style="font-size:12px;color:var(--muted)">Description, Posts, Q&A</td>
+            <td><span class="kw-priority" style="color:var(--red)">🔥 #1</span></td>
+          </tr>
+          <tr>
+            <td style="color:var(--muted);font-family:'JetBrains Mono'">02</td>
+            <td>insurance credentialing services USA</td>
+            <td><span style="font-size:11px;color:var(--yellow)">National</span></td>
+            <td style="font-size:12px;color:var(--muted)">Description, Services, Q&A</td>
+            <td><span class="kw-priority" style="color:var(--red)">🔥 #1</span></td>
+          </tr>
+          <tr>
+            <td style="color:var(--muted);font-family:'JetBrains Mono'">03</td>
+            <td>provider enrollment Medicare Medicaid</td>
+            <td><span style="font-size:11px;color:var(--yellow)">National</span></td>
+            <td style="font-size:12px;color:var(--muted)">Services, Description, Posts</td>
+            <td><span class="kw-priority" style="color:var(--orange)">⚡ High</span></td>
+          </tr>
+          <tr>
+            <td style="color:var(--muted);font-family:'JetBrains Mono'">04</td>
+            <td>revenue cycle management Texas</td>
+            <td><span style="font-size:11px;color:var(--accent2)">Local</span></td>
+            <td style="font-size:12px;color:var(--muted)">Description, Website</td>
+            <td><span class="kw-priority" style="color:var(--orange)">⚡ High</span></td>
+          </tr>
+          <tr>
+            <td style="color:var(--muted);font-family:'JetBrains Mono'">05</td>
+            <td>medical billing all 50 states</td>
+            <td><span style="font-size:11px;color:var(--accent)">Unique</span></td>
+            <td style="font-size:12px;color:var(--muted)">Description, Posts, Q&A</td>
+            <td><span class="kw-priority" style="color:var(--orange)">⚡ High</span></td>
+          </tr>
+          <tr>
+            <td style="color:var(--muted);font-family:'JetBrains Mono'">06</td>
+            <td>denial management services</td>
+            <td><span style="font-size:11px;color:var(--yellow)">National</span></td>
+            <td style="font-size:12px;color:var(--muted)">Services section, Posts</td>
+            <td><span class="kw-priority" style="color:var(--yellow)">📌 Med</span></td>
+          </tr>
+          <tr>
+            <td style="color:var(--muted);font-family:'JetBrains Mono'">07</td>
+            <td>CAQH credentialing services</td>
+            <td><span style="font-size:11px;color:var(--yellow)">National</span></td>
+            <td style="font-size:12px;color:var(--muted)">Q&A, Educational Posts</td>
+            <td><span class="kw-priority" style="color:var(--yellow)">📌 Med</span></td>
+          </tr>
+          <tr>
+            <td style="color:var(--muted);font-family:'JetBrains Mono'">08</td>
+            <td>medical billing company Addison</td>
+            <td><span style="font-size:11px;color:var(--accent2)">Local</span></td>
+            <td style="font-size:12px;color:var(--muted)">Description, Schema</td>
+            <td><span class="kw-priority" style="color:var(--yellow)">📌 Med</span></td>
+          </tr>
+          <tr>
+            <td style="color:var(--muted);font-family:'JetBrains Mono'">09</td>
+            <td>telehealth billing services</td>
+            <td><span style="font-size:11px;color:var(--yellow)">National</span></td>
+            <td style="font-size:12px;color:var(--muted)">Posts, Services</td>
+            <td><span class="kw-priority" style="color:var(--muted)">Low</span></td>
+          </tr>
+          <tr>
+            <td style="color:var(--muted);font-family:'JetBrains Mono'">10</td>
+            <td>mental health billing services</td>
+            <td><span style="font-size:11px;color:var(--yellow)">National</span></td>
+            <td style="font-size:12px;color:var(--muted)">Posts, Services</td>
+            <td><span class="kw-priority" style="color:var(--muted)">Low</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="background:rgba(0,212,170,0.05);border:1px solid rgba(0,212,170,0.2);border-radius:14px;padding:20px;margin-top:20px;">
+      <h3 style="font-size:14px;font-weight:700;margin-bottom:12px;color:var(--accent)">💡 AI Search Tip (ChatGPT / Perplexity ke liye)</h3>
+      <p style="font-size:13px;color:var(--muted);line-height:1.7;">Google aur AI tools ab GMB data directly use karte hain. GMB posts aur description mein yeh phrases naturally include karo: <strong style="color:var(--text)">"medical billing services Addison TX"</strong>, <strong style="color:var(--text)">"nationwide credentialing company USA"</strong>, aur <strong style="color:var(--text)">"provider enrollment services all 50 states"</strong> — yeh sirf Google ke liye nahi, AI-based search visibility ke liye bhi zaroori hai.</p>
+    </div>
+  </div>
+
+  <!-- KPIs TAB -->
+  <div id="tab-kpis" class="tab-content">
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:20px;">
+      <table class="kpi-table">
+        <thead>
+          <tr>
+            <th>KPI Metric</th>
+            <th>Current Status</th>
+            <th>Monthly Target</th>
+            <th>How to Track</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Profile Views</td>
+            <td style="color:var(--red)">Unknown — check GMB Insights</td>
+            <td class="kpi-val">500+ / month</td>
+            <td style="font-size:12px;color:var(--muted)">GMB → Performance tab</td>
+          </tr>
+          <tr>
+            <td>Website Clicks</td>
+            <td style="color:var(--red)">Baseline needed</td>
+            <td class="kpi-val">50+ total</td>
+            <td style="font-size:12px;color:var(--muted)">GMB Performance + GA4</td>
+          </tr>
+          <tr>
+            <td>Direct Calls from GMB</td>
+            <td style="color:var(--yellow)">Some, not tracked</td>
+            <td class="kpi-val">10–20 calls</td>
+            <td style="font-size:12px;color:var(--muted)">GMB Calls section</td>
+          </tr>
+          <tr>
+            <td>Direction Requests</td>
+            <td style="color:var(--muted)">N/A (nationwide business)</td>
+            <td class="kpi-val">5+ requests</td>
+            <td style="font-size:12px;color:var(--muted)">GMB Performance tab</td>
+          </tr>
+          <tr>
+            <td>Google Reviews Count</td>
+            <td style="color:var(--green)">43+ ⭐⭐⭐⭐⭐</td>
+            <td class="kpi-val">+4 / month (47+)</td>
+            <td style="font-size:12px;color:var(--muted)">GMB Reviews section</td>
+          </tr>
+          <tr>
+            <td>GMB Posts Published</td>
+            <td style="color:var(--red)">0 currently</td>
+            <td class="kpi-val">14–18 posts</td>
+            <td style="font-size:12px;color:var(--muted)">GMB Posts section</td>
+          </tr>
+          <tr>
+            <td>Q&A Items</td>
+            <td style="color:var(--red)">0 currently</td>
+            <td class="kpi-val">10 items</td>
+            <td style="font-size:12px;color:var(--muted)">GMB Q&A section</td>
+          </tr>
+          <tr>
+            <td>Photos Count</td>
+            <td style="color:var(--red)">~0 professional photos</td>
+            <td class="kpi-val">25+ photos</td>
+            <td style="font-size:12px;color:var(--muted)">GMB Photos section</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid-2">
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px;">
+        <h3 style="font-size:15px;font-weight:700;margin-bottom:16px;">📈 Expected Score Progress</h3>
+        <div style="margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+            <span style="font-size:13px">Today (Before Fixes)</span>
+            <span style="font-family:'JetBrains Mono';font-size:13px;color:var(--red)">5.5 / 10</span>
+          </div>
+          <div class="prog-bar"><div class="prog-fill" style="width:55%;background:var(--red)"></div></div>
+        </div>
+        <div style="margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+            <span style="font-size:13px">After Week 1 Fixes</span>
+            <span style="font-family:'JetBrains Mono';font-size:13px;color:var(--orange)">7.0 / 10</span>
+          </div>
+          <div class="prog-bar"><div class="prog-fill" style="width:70%;background:var(--orange)"></div></div>
+        </div>
+        <div style="margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+            <span style="font-size:13px">After 2 Weeks</span>
+            <span style="font-family:'JetBrains Mono';font-size:13px;color:var(--yellow)">7.8 / 10</span>
+          </div>
+          <div class="prog-bar"><div class="prog-fill" style="width:78%;background:var(--yellow)"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+            <span style="font-size:13px">After 1 Month (All Done)</span>
+            <span style="font-family:'JetBrains Mono';font-size:13px;color:var(--green)">8.5–9.0 / 10</span>
+          </div>
+          <div class="prog-bar"><div class="prog-fill" style="width:87%;background:var(--green)"></div></div>
+        </div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px;">
+        <h3 style="font-size:15px;font-weight:700;margin-bottom:16px;">🎯 Google's Local Ranking Algorithm</h3>
+        <div style="margin-bottom:16px;padding:14px;background:rgba(255,255,255,0.03);border-radius:10px;border-left:3px solid var(--accent)">
+          <div style="font-size:12px;font-weight:700;color:var(--accent);margin-bottom:6px;">RELEVANCE</div>
+          <div style="font-size:12px;color:var(--muted)">Kya aapki GMB woh keywords cover karti hai jo log search karte hain? → Description + Services fix karo</div>
+        </div>
+        <div style="margin-bottom:16px;padding:14px;background:rgba(255,255,255,0.03);border-radius:10px;border-left:3px solid var(--accent2)">
+          <div style="font-size:12px;font-weight:700;color:var(--accent2);margin-bottom:6px;">DISTANCE</div>
+          <div style="font-size:12px;color:var(--muted)">Nationwide business — Addison TX anchor zaroor rakho. NAP consistency critical hai.</div>
+        </div>
+        <div style="padding:14px;background:rgba(255,255,255,0.03);border-radius:10px;border-left:3px solid var(--yellow)">
+          <div style="font-size:12px;font-weight:700;color:var(--yellow);margin-bottom:6px;">PROMINENCE</div>
+          <div style="font-size:12px;color:var(--muted)">Aapka business kitna authoritative lagta hai? → Photos, Posts, Citations, Schema — yeh sab fix karo. Reviews already excellent hain! ✅</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  <strong>Tristar MBC GMB Master Dashboard</strong> · tristarmbc.com · (469) 915-4211 · Addison, TX 75001<br>
+  <span style="margin-top:6px;display:block">Prepared by Claude AI GMB & SEO Expert Analysis · May 2026</span>
+</div>
+
+<script>
+  function switchTab(name) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    event.target.classList.add('active');
+    document.getElementById('tab-' + name).classList.add('active');
+  }
+
+  function toggleCheck(el) {
+    el.classList.toggle('done');
+    const checked = document.querySelectorAll('.check-item.done').length;
+    const total = document.querySelectorAll('.check-item').length;
+  }
+
+  // Animate progress bars on load
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      document.querySelectorAll('.sb-bar').forEach(bar => {
+        const w = bar.style.width;
+        bar.style.width = '0%';
+        setTimeout(() => bar.style.width = w, 100);
+      });
+    }, 300);
+  });
+</script>
+</body>
+</html>
